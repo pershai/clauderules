@@ -74,13 +74,19 @@ Want to contribute standards for a new language? See [Contributing](#contributin
 ### One Command Setup (Recommended)
 
 **Windows PowerShell:**
+
+> **First time only:** If you get "running scripts is disabled" error, run this once as Administrator:
+> ```powershell
+> Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
+> ```
+
 ```powershell
-git clone https://github.com/pershai/clauderules.git; .\clauderules\setup.ps1 -Language java -TargetProject .
+git clone https://github.com/pershai/clauderules.git; .\clauderules\setup.ps1 -Language java -TargetProject .; Remove-Item clauderules -Recurse -Force
 ```
 
 **Linux/macOS:**
 ```bash
-git clone https://github.com/pershai/clauderules.git && ./clauderules/setup.sh java .
+git clone https://github.com/pershai/clauderules.git && ./clauderules/setup.sh java . && rm -rf clauderules
 ```
 
 ### Step by Step Setup
