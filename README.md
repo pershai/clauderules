@@ -18,6 +18,8 @@ When using Claude Code across multiple projects, you need consistent standards. 
 ```
 clauderules/
 ├── README.md              # You are here
+├── setup.sh               # Linux/macOS setup script
+├── setup.ps1              # Windows PowerShell setup script
 ├── java/                  # Java/Spring Boot standards
 │   ├── README.md          # Java-specific setup guide
 │   └── rename_this_folder_to_dot_claude/
@@ -61,7 +63,7 @@ Each language folder is self-contained and follows the same pattern: a `rename_t
 | Language | Status      | Stack | Folder |
 |----------|-------------|-------|--------|
 | **Java** | Available   | Spring Boot, Maven, JUnit 5, Docker | [`java/`](java/) |
-| Golang   | In progress | - | - |
+| Go       | In progress | Clean Architecture, goroutines, table-driven tests | - |
 | Python   | Planned     | - | - |
 
 
@@ -69,47 +71,69 @@ Want to contribute standards for a new language? See [Contributing](#contributin
 
 ## Quick Start
 
-### 1. Pick your language
+### One Command Setup (Recommended)
 
-Navigate to the language folder that matches your project (e.g., `java/`).
-
-### 2. Add to your project
-
-**Option A: Git Subtree (recommended for teams)**
-
-```bash
-# Add standards to your project
-git subtree add --prefix=.claude <repo-url> main --squash
-
-# Rename and initialize
-mv .claude/context.template.md .claude/context.md
-git add .claude/context.md && git commit -m "Initialize project context"
+**Windows PowerShell:**
+```powershell
+git clone https://github.com/pershai/clauderules.git; .\clauderules\setup.ps1 -Language java -TargetProject .
 ```
 
-**Option B: Direct copy**
-
+**Linux/macOS:**
 ```bash
-cp -r <language>/rename_this_folder_to_dot_claude /path/to/your-project/.claude
-mv /path/to/your-project/.claude/context.template.md /path/to/your-project/.claude/context.md
+git clone https://github.com/pershai/clauderules.git && ./clauderules/setup.sh java .
 ```
 
-### 3. Customize your context
+### Step by Step Setup
+
+**1. Clone this repo (once per machine):**
+```bash
+git clone https://github.com/pershai/clauderules.git ~/clauderules
+```
+
+**2. Run setup for your project:**
+
+Windows:
+```powershell
+~\clauderules\setup.ps1 -Language java -TargetProject "C:\path\to\my-project"
+```
+
+Linux/macOS:
+```bash
+~/clauderules/setup.sh java /path/to/my-project
+```
+
+**3. Customize your context:**
 
 Edit `.claude/context.md` in your project to describe your specific project state, tech versions, current focus, and known issues.
 
-### 4. Start working
+**4. Start working:**
 
 Open Claude Code in your project directory. It will automatically load the standards and activate relevant skills based on the files you're editing.
 
-## Updating Standards
-
-With git subtree:
+### Alternative: Git Subtree (for version tracking)
 
 ```bash
-git subtree pull --prefix=.claude <repo-url> main --squash
+git subtree add --prefix=.claude https://github.com/pershai/clauderules.git main --squash
+mv .claude/java/rename_this_folder_to_dot_claude/* .claude/
 ```
 
-Your `context.md` stays untouched since it's not tracked in this repo (only the template is).
+## Updating Standards
+
+**With setup script (recommended):**
+```bash
+cd ~/clauderules
+git pull
+
+# Re-run setup - your context.md is automatically preserved
+./setup.sh java /path/to/my-project
+```
+
+**With git subtree:**
+```bash
+git subtree pull --prefix=.claude https://github.com/pershai/clauderules.git main --squash
+```
+
+Your `context.md` stays untouched since it's backed up and restored automatically.
 
 ## Core Concepts
 
