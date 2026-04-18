@@ -1,5 +1,10 @@
 # Current Context
 
+## Project Overview
+# Example:
+# An AI-driven lead intelligence platform that automates LinkedIn profile research and ICP matching. It utilizes agentic workflows (LangGraph4j) and RAG (Qdrant) to analyze and score B2B prospects.
+
+
 **Last Updated:** YYYY-MM-DD
 
 ## Recent Changes
@@ -18,6 +23,15 @@
 - Spring Boot: X.X.X
 - [Database]: X.X
 - Architecture Style: [Standard Layered / DDD]
+
+### Project Complexity
+
+**Level:** standard  <!-- simple | standard | advanced -->
+
+Indicators:
+- **simple**: CRUD API, single DB, minimal business logic
+- **standard**: REST API with integrations, testing requirements, OpenAPI docs
+- **advanced**: DDD/Clean Architecture, microservices, complex domain, Docker deployment
 
 ### Known Issues
 

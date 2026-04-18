@@ -201,6 +201,21 @@ Create the plan, but don't implement it.
 2. **During changes:** Test incrementally, verify each step works
 3. **After changes:** Run Maven/Gradle test suite, test manually if needed, document in report
 
+## Commit Summary Generation
+
+After committing changes, generate a commit summary using `/summary`:
+
+1. **Run the command**: `/summary` (or ask Claude to generate commit summary)
+2. **Claude will**:
+   - Get last commit info via `git log -1`
+   - Get changed files via `git diff HEAD~1 --stat`
+   - Generate summary from template
+   - Save to `summaries/######-<slug>.md`
+3. **Review and commit** the summary file
+
+### Summary Template Location
+`templates/commit-summary.template.md`
+
 ## Common Workflows
 
 ### Adding a New Feature
@@ -211,6 +226,7 @@ Create the plan, but don't implement it.
 4. Implement with tests
 5. Update change plan (mark as applied)
 6. Create completion report
+7. **Generate commit summary** (optional, via `/summary`)
 
 ### Fixing a Bug
 
