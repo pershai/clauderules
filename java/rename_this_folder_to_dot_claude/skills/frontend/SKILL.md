@@ -1,6 +1,6 @@
 ---
 name: frontend
-description: Expert frontend developer skill specialized in the `linkedin-researcher` stack: React 19, Vite, TypeScript, PrimeReact, PrimeFlex, and TanStack Query.
+description: "Frontend development for the React 19, Vite, TypeScript, PrimeReact, PrimeFlex, and TanStack Query stack: components, data fetching, forms, styling. Use when writing or changing frontend code in this stack. Not for backend APIs (/backend)."
 ---
 
 # Frontend Developer Skill

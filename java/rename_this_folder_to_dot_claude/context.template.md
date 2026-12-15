@@ -52,6 +52,13 @@ Indicators:
 **Long-term:**
 - [Future improvements]
 
+## Lessons Learned
+
+One line per lesson, pointing to where it now lives. Two kinds go here: rejected approaches (`behavioral_patterns.md` § Annotated Failures), and defect classes from review, QA or production (§ Review Findings → Rules → Checks).
+
+- YYYY-MM-DD: Don't do X because Y → `docs/02_implementation_logs/NNNNNN-rejected-<topic>.md`
+- YYYY-MM-DD: [defect class] → [check | `rules/project/<file>` | decision] ([PR or ticket])
+
 ## Change History
 
 - YYYY-MM-DD: [Description of change]

@@ -1,6 +1,6 @@
 ---
 name: devops
-description: DevOps/Infrastructure focus with Docker, CI/CD, and deployment patterns
+description: "Docker, CI/CD, and infrastructure for Java services: Dockerfiles, docker compose, pipelines, infrastructure as code. Use for container, pipeline, or infrastructure configuration changes. Not for running a local deploy (/deploy)."
 ---
 
 # DevOps Engineer Skill
@@ -32,10 +32,10 @@ Load these sections only:
 
 ## Reduced Context (Skip Unless Asked)
 
-- `rules/design_patterns.md` — GoF patterns (not infrastructure-relevant)
+- `standards/design_patterns.md` — GoF patterns (not infrastructure-relevant)
 - `rules/testing.md` — Unit/integration testing details
 - `rules/api_docs.md` — OpenAPI spec details
-- `rules/design_principles.md` — SOLID principles
+- `standards/design_principles.md` — SOLID principles
 
 ## Quick Reference
 

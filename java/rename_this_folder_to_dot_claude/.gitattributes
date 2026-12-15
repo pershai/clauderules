@@ -1,0 +1,15 @@
+# .claude/.gitattributes, installed and updated by the clauderules template
+# (setup.sh / setup.ps1). Paths are relative to .claude/.
+#
+# The git hooks and Claude Code hook scripts here run under bash, and bash on
+# Linux and macOS fails on CRLF (`$'\r': command not found`). They stay LF in
+# every checkout of the project, also on Windows with core.autocrlf=true.
+# githooks.env is sourced by the hooks: LF as well.
+#
+# Attributes of your own belong in the repository's root .gitattributes: an
+# update of the template replaces this file (the old one goes to the backup).
+
+*.sh            text eol=lf
+*.py            text eol=lf
+githooks/*      text eol=lf
+githooks.env    text eol=lf

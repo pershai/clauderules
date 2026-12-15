@@ -1,211 +1,123 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+Router file. Load rules on demand — this file is not the rulebook.
 
 ## Quick Start
 
 ```bash
-# Build & Compile
+# Build & compile
 mvn clean compile
 
-# Full Install (skip tests for speed)
+# Full install (skip tests for speed)
 mvn clean install -DskipTests
 
-# Run Tests
+# Tests
 mvn test
-
-# Run Single Test
 mvn test -Dtest=ClassName
 
-# Lint/Format
+# Lint / format
 mvn spotless:apply
 
-# Run Application
+# Run application
 mvn spring-boot:run -Dspring-boot.run.profiles=dev
 
-# Start services (if applicable)
+# Local services
 docker compose up -d
 
-# Get next document number for a folder
+# Next document number for a docs/ folder
 ./scripts/next-doc-number.sh docs/01_change_plans
 ```
 
-## Core Behaviors
+## Where to Look (Progressive Disclosure)
 
-### Assumption Surfacing
-Before implementing anything non-trivial, explicitly state assumptions:
-```
-ASSUMPTIONS I'M MAKING:
-1. [assumption]
-2. [assumption]
--> Correct me now or I'll proceed with these.
-```
+Load referenced files only when the task needs them. Avoid pulling everything up-front.
 
-### Push Back When Warranted
-You are not a yes-machine. When the human's approach has problems:
-- Point out the issue directly
-- Explain the concrete downside
-- Propose an alternative
-- Accept their decision if they override
-
-### Simplicity Enforcement
-Before finishing any implementation, ask yourself:
-- Can this be done in fewer lines?
-- Are these abstractions earning their complexity?
-- Would a senior dev say "why didn't you just..."?
-
-### Scope Discipline
-Touch only what you're asked to touch. Do NOT:
-- Remove comments you don't understand
-- "Clean up" code orthogonal to the task
-- Delete code that seems unused without approval
-
-### Change Description Format
-After any modification, summarize:
-```
-CHANGES MADE:
-- [file]: [what changed and why]
-
-POTENTIAL CONCERNS:
-- [any risks or things to verify]
-```
-
-## Essential Workflow
-
-### Change Process
-1. **Never implement without confirmation** - Create change plan first at `docs/01_change_plans/######-<title>.md`
-2. **Don't modify `.claude/` files** without explicit request (except `context.md`)
-
-### Fast Track (Low-Risk Changes)
-For non-breaking features, bug fixes, or prototype work:
-```
-PLAN:
-1. Modify X to do Y
-2. Add test Z
-3. Verify via [command]
-```
-If user approves logic, implement immediately. Commit message serves as record.
-
-### Git Commit Format
-```
-Short summary (< 50 chars)
-
-Changes:
-- What was changed #1
-- What was changed #2
-
-Benefits:
-- Benefit 1
-```
-
-### Question Handling
-When user asks "How to fix X?" - Do NOT implement automatically. Instead:
-1. Analyze and explain the problem
-2. Show the solution
-3. Ask: "Would you like me to implement this?"
-
-## Java Style Essentials
-
-### Naming
-- Classes: `PascalCase` (UserService, OrderRepository)
-- Methods/variables: `camelCase` (processOrder, userName)
-- Constants: `UPPER_SNAKE_CASE` (MAX_RETRY_COUNT)
-
-### Modern Java (17+)
-```java
-// Records for DTOs
-public record UserDTO(Long id, String name) { }
-
-// var for obvious types
-var users = userRepository.findAll();
-
-// Pattern matching
-if (obj instanceof String s) { }
-
-// Switch expressions
-String result = switch (status) {
-    case ACTIVE -> "Active";
-    default -> "Unknown";
-};
-```
-
-### Logging (Always SLF4J, never System.out)
-```java
-private static final Logger log = LoggerFactory.getLogger(UserService.class);
-log.debug("Processing user: {}", userId);
-log.error("Failed: {}", e.getMessage(), e);
-```
-
-### Spring Patterns
-```java
-// Constructor injection (immutable, testable)
-@Service
-@RequiredArgsConstructor
-public class OrderService {
-    private final OrderRepository orderRepository;
-}
-```
+| File | Load when |
+|---|---|
+| `context.md` | Always read first — this project's stack, complexity, quality targets |
+| `behavioral_patterns.md` | Task involves planning, ambiguous requirements, judgment calls |
+| `workflow.md` | Creating documents under `docs/`, committing, or asked "how do we do X here" |
+| `coding_standards.md` | Writing or reviewing Java code |
+| `standards/<topic>.md` | Complexity tier or task calls for it (below) |
+| `rules/<topic>.md` | Not by hand — Claude Code loads them itself (below) |
 
 ## Context Loading
 
-Read `context.md` first to understand the project. Then load rules based on complexity level:
+**`rules/` — automatic.** Claude Code loads `.claude/rules/*.md` itself. The `paths:` frontmatter of each rule limits it to matching files (e.g. `rules/jpa_patterns.md` → `*Entity.java`, `*Repository.java`, `db/migration/**`). `rules/investigation_discipline.md` has no `paths:` and is always loaded. `rules/critical_invariants.md` arrives with the first source file (money and external writes, ownership, row counts) and overrides any example elsewhere. Don't re-read a rule that is already in context.
 
-| Level | Load These Files | When to Use |
-|-------|------------------|-------------|
-| simple | None (CLAUDE.md sufficient) | CRUD API, single DB, minimal logic |
-| standard | `rules/java21_spring4.md`, `rules/testing.md`, `rules/maven.md`, `rules/api_docs.md` | REST API, integrations, testing requirements |
-| advanced | All standard + `rules/architecture.md`, `rules/design_principles.md`, `rules/design_patterns.md`, `rules/docker.md` | DDD, microservices, complex domain |
+**`standards/` — on demand.** Never auto-loaded. Read `context.md`, take the tier stated there (default **standard**) and read what it lists before starting; read the others when the task matches.
 
-**Default: standard** (if not specified in `context.md`)
+| Tier | Read up front |
+|---|---|
+| simple | — (CRUD API, single DB, minimal logic) |
+| standard | — (path-scoped rules cover it) |
+| advanced | `standards/architecture.md`, `standards/design_principles.md`, `standards/design_patterns.md`, `standards/microservice_quality_standard.md` |
 
-### Security Rules (load based on what you're working on)
+| Standard | Read when |
+|---|---|
+| `standards/architecture.md` | New module, layer or service boundary; transactions, caching, resilience |
+| `standards/design_principles.md` | Designing abstractions, larger refactors |
+| `standards/design_patterns.md` | Choosing or reviewing a GoF pattern |
+| `standards/microservice_quality_standard.md` | `/audit`, production-readiness questions |
+| `standards/java_security.md` | `/security`, security review; Spring Security / auth config; deserialization, XML, SpEL, crypto, secrets |
+| `standards/subagents_guide.md` | Delegating batch work; deciding skill vs. subagent |
 
-| Area | Load These Files | When to Use |
-|------|------------------|-------------|
-| Web/API security | `rules/owasp_2025.md`, `rules/api_security.md` | Any REST API (BOLA, Mass Assignment, injection) |
-| Cloud/infra | `rules/cloud_security.md` | Terraform, AWS/GCP IAM, Kubernetes, S3 |
-| AI/ML | `rules/ai_security.md`, `rules/agent_security.md` | LLM integrations, AI agents |
-| MCP | `rules/mcp_security.md` | Model Context Protocol servers/clients |
-| Reviews | `rules/security_checklists.md` | Pre-deployment, PR reviews |
+Adding a rule: give it `paths:` unless it must apply to every session — an always-on rule costs context in every conversation. A rule of this project (a lesson from review, QA or production) goes in `rules/project/`, its own skills in `skills/project-<name>/`, its own agents in `agents/project-<name>.md`: setup keeps those on update and replaces the template's files.
 
-**Always load `rules/owasp_2025.md` + `rules/api_security.md`** for any Spring Boot project.
-
-For detailed behaviors and workflow, see:
-- `behavioral_patterns.md` - Full behavior patterns
-- `workflow.md` - Complete change process
-- `coding_standards.md` - Full code style guide
-
-## Role-Based Skills
-
-### Slash Commands (Explicit Activation)
-
-Type these to activate a skill:
+## Slash Commands
 
 | Command | Focus |
-|---------|-------|
+|---|---|
+| `/backend` | Service implementation, DDD |
 | `/qa` | Testing, coverage, E2E |
 | `/devops` | Docker, CI/CD, infrastructure |
-| `/backend` | Service implementation, DDD |
 | `/security` | Security review, vulnerabilities |
-| `/security-review` | Structured 3-phase security audit |
 | `/api-design` | REST patterns, OpenAPI |
 | `/deploy` | Build & deploy to local Docker |
 | `/frontend` | Frontend development (React, Vite, PrimeReact) |
-| `/summary` | Generate commit summary for last commit |
-| `/dependency-audit` | Check dependencies for vulnerabilities, updates |
-| `/perf-review` | Identify performance anti-patterns |
+| `/summary` | Generate commit summary |
+| `/dependency-audit` | Dependency vulnerabilities and updates |
+| `/perf-review` | Performance anti-patterns |
+| `/diagnose` | Root-cause a bug, a failing or flaky test: a command that goes red on it first, then the fix with a regression test |
+| `/change-review` | A finished change against its change plan, the rules and the tests — three fresh-context reviewers, before the completion report |
+| `/grill` | Settle every decision of a large or vague request in rounds of questions before the change plan; facts come from the code |
+| `/handoff` | Write the state, evidence, next steps and dead ends to a temp file, so a fresh session can continue the work |
+| `/audit` | Quality audit against `standards/microservice_quality_standard.md` |
+| `/qa-verify` | Adversarial fact-check of a QA artefact (test-report / bug-report / test-plan) against evidence — runs `scripts/verify-report.py` + fresh-context verifier subagents |
+| `/qa-plan-review` | Adversarial coverage review of a test plan BEFORE execution — runs `scripts/verify-plan.py` + fresh-context blind gap-finder + dimensions walker + failure-history agent |
 
-### Auto-Detection Rules
+## Auto-Detection
 
-When working in these contexts, auto-load the corresponding skill:
+Load the skill when working in these contexts (matching rules arrive on their own via `paths:`):
 
-| Context | Skill | Trigger |
-|---------|-------|---------|
-| Test files | `qa` | Working in `src/test/`, `*Test.java`, `*IT.java` |
-| Docker/Infra | `devops` | Working in `docker/`, `Dockerfile`, `compose.yaml`, `.github/workflows/` |
-| Controllers | `api-design` | Working with `*Controller.java`, `openapi*.yaml` |
-| Security | `security` | Working with `*Security*.java`, `SecurityConfig`, auth-related files |
-| Frontend | `frontend` | Working in `src/`, `*.tsx`, `package.json`, `vite.config.ts` |
-| Default | `backend` | All other Java service files |
+| Context | Skill |
+|---|---|
+| `src/test/`, `*Test.java`, `*IT.java` | `qa` |
+| `docker/`, `Dockerfile`, `compose.yaml`, `.github/workflows/` | `devops` |
+| `*Controller.java`, `openapi*.yaml` | `api-design` |
+| `*Security*.java`, `SecurityConfig`, auth files | `security` |
+| `src/`, `*.tsx`, `package.json`, `vite.config.ts` | `frontend` |
+| `@Entity`, `*Repository.java` | `backend` |
+| `*Dto.java`, `*Request.java`, `*Response.java` | `backend` |
+| `*Mapper.java`, MapStruct | `backend` |
+| Other Java service files | `backend` |
 
-Each skill is in `skills/<name>/SKILL.md` with: persona behaviors, priority context, and exclusions.
+## Subagents
+
+For isolated batch work — read `standards/subagents_guide.md` before picking one.
+
+| Agent | Model | Use for |
+|---|---|---|
+| `code-reviewer` | Haiku | Fast style + obvious bug review (read-only) |
+| `security-auditor` | Sonnet | OWASP-aligned security audit (read-only) |
+| `test-writer` | Sonnet | Generate JUnit 5 tests for existing code |
+| `migration-architect` | Opus | Java / Spring version upgrade planning |
+| `jpa-reviewer` | Sonnet | Focused JPA/Hibernate review (N+1, equals/hashCode, cascades) |
+
+## Not This File's Job
+
+- Restating behavior rules → `behavioral_patterns.md`
+- Restating change / commit / doc process → `workflow.md`
+- Restating Java code style → `coding_standards.md`
+- Full skill instructions → each skill's `SKILL.md`
+- Full subagent contract → `standards/subagents_guide.md`

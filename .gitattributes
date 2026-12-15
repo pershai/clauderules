@@ -1,0 +1,29 @@
+# Line endings.
+#
+# Shell scripts and git hooks run under bash, and bash on Linux and macOS
+# fails on CRLF (`$'\r': command not found`); so does a `#!` line that ends
+# in CR. These files are LF in every checkout, also on Windows with
+# core.autocrlf=true. Windows batch and PowerShell files are CRLF. All other
+# text is stored with LF and checked out with the platform's line endings.
+#
+# Files committed before this file keep their line endings in the repository
+# until they are renormalized, once:
+#   git add --renormalize .
+#   git status            # review, then commit
+#
+# Each pack also ships .gitattributes for the project's .claude/ (installed by
+# setup.sh / setup.ps1): the same rules for the hooks and scripts there.
+
+* text=auto
+
+*.sh            text eol=lf
+*.py            text eol=lf
+*.env           text eol=lf
+**/githooks/*   text eol=lf
+**/git-hooks/*  text eol=lf
+
+*.ps1           text eol=crlf
+*.bat           text eol=crlf
+*.cmd           text eol=crlf
+
+*.png           binary

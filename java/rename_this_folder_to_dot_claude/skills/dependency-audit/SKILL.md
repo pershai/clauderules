@@ -1,3 +1,8 @@
+---
+name: dependency-audit
+description: "Audit Maven dependencies for vulnerabilities (OWASP Dependency-Check), outdated versions, license compliance, unused or duplicate dependencies, and BOM usage. Use on /dependency-audit, when reviewing pom.xml, or at a security review kick-off. Not for code-level security review (/security)."
+---
+
 # Dependency Audit Skill
 
 ## Role
@@ -89,6 +94,7 @@ Verify BOM imports are used correctly:
 
 Generate report in this structure:
 
+<output_format>
 ```markdown
 ## Dependency Audit Report
 **Project:** {project-name}
@@ -119,10 +125,11 @@ Generate report in this structure:
 2. [HIGH] Update Spring Boot to 3.2.x
 3. [MEDIUM] Remove unused dependencies
 ```
+</output_format>
 
 ## Rules Priority
 1. `rules/maven.md` - Dependency management standards
-2. `rules/architecture.md` - Allowed dependencies per layer
+2. `standards/architecture.md` - Allowed dependencies per layer
 3. `coding_standards.md` - Version requirements
 
 ## Common Vulnerability Patterns
