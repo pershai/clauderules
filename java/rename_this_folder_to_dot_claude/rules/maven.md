@@ -1,3 +1,9 @@
+---
+paths:
+  - "**/pom.xml"
+  - "**/.mvn/**"
+---
+
 # Maven Standards
 
 ## Version Management (Strict)

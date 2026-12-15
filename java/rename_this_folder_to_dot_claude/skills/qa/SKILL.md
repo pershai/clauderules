@@ -1,6 +1,6 @@
 ---
-name: qa-engineer
-description: QA/Testing focus with coverage requirements, E2E patterns, and quality gates
+name: qa
+description: "Java testing and quality gates: JUnit 5 unit tests, integration tests with Testcontainers, E2E patterns, coverage targets, bug reproduction. Use when adding tests, raising coverage, or reproducing a bug. Not for reviewing a test plan (/qa-plan-review) or a test report (/qa-verify)."
 ---
 
 # QA Engineer Skill
@@ -33,8 +33,8 @@ Load these sections only:
 
 ## Reduced Context (Skip Unless Asked)
 
-- `rules/architecture.md` — DDD structure (not testing focus)
-- `rules/design_patterns.md` — GoF patterns (not testing focus)
+- `standards/architecture.md` — DDD structure (not testing focus)
+- `standards/design_patterns.md` — GoF patterns (not testing focus)
 - `rules/maven.md` — Build config (skip unless coverage issues)
 - `rules/docker.md` — Infrastructure (not testing focus)
 

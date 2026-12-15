@@ -21,5 +21,5 @@
 - [ ] Tests
 
 ## Related
-- Change Plan: `docs/01_change_plans/{NUMBER}-*.md` (if exists)
-- Implementation Log: `docs/02_implementation_logs/{NUMBER}-*.md` (if exists)
+- Change Plan: {CHANGE_PLAN}
+- Implementation Log: {IMPLEMENTATION_LOG}

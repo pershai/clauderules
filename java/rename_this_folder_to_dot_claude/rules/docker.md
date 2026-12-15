@@ -1,3 +1,14 @@
+---
+paths:
+  - "**/Dockerfile*"
+  - "**/*.dockerfile"
+  - "**/.dockerignore"
+  - "**/compose*.yml"
+  - "**/compose*.yaml"
+  - "**/docker-compose*.yml"
+  - "**/docker-compose*.yaml"
+---
+
 # Docker Guidelines
 
 ## Dockerfile Best Practices

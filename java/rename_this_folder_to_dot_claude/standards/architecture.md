@@ -309,32 +309,62 @@ public class UserService {
 
 ## Resilience (External Calls)
 
-Apply to ALL external HTTP calls:
+Every external call gets a timeout and a circuit breaker. **Retry only a call that is safe to repeat:** GET/PUT/DELETE, or a POST/PATCH carrying an idempotency key that the other side honours. Retrying a plain POST can charge twice or create a duplicate.
 
 ```java
 @Service
 @RequiredArgsConstructor
 public class ExternalApiClient {
 
-    @CircuitBreaker(name = "externalApi", fallbackMethod = "fallback")
+    private final RestClient externalRestClient;   // timeouts live on its request factory (below)
+    private final RatesCache ratesCache;
+
+    // Read: safe to retry; a degraded answer is acceptable
+    @CircuitBreaker(name = "externalApi", fallbackMethod = "lastKnownRates")
     @Retry(name = "externalApi")
-    @TimeLimiter(name = "externalApi")
-    public ExternalResponse call(ExternalRequest request) {
-        return restClient.post()
-            .uri("/api/external")
+    public RatesResponse getRates(String currency) {
+        return externalRestClient.get()
+            .uri("/api/rates/{currency}", currency)
+            .retrieve()
+            .body(RatesResponse.class);
+    }
+
+    private RatesResponse lastKnownRates(String currency, Throwable t) {
+        log.warn("Rates unavailable, serving last known: {}", t.toString());
+        return ratesCache.lastKnown(currency);      // stale but real data, never an empty "success"
+    }
+
+    // Write: retried only because the key makes a repeat harmless.
+    // No fallback: turning a failed charge into a response reports a success that did not happen.
+    @CircuitBreaker(name = "externalApi")
+    @Retry(name = "externalApi")
+    public ChargeResponse charge(ChargeRequest request) {
+        return externalRestClient.post()
+            .uri("/api/charges")
+            .header("Idempotency-Key", request.idempotencyKey())  // created once per business operation, stored with it
             .body(request)
             .retrieve()
-            .body(ExternalResponse.class);
-    }
-    
-    private ExternalResponse fallback(ExternalRequest request, Throwable t) {
-        log.warn("Fallback for external API: {}", t.getMessage());
-        return ExternalResponse.empty();
+            .body(ChargeResponse.class);
     }
 }
 ```
 
+- **No fallback that fakes success.** A fallback may serve stale or default data for a read. For a write, let the exception propagate (→ 503) or record the operation as pending.
+- **A timeout is an unknown outcome, not a failure.** The other side may have done the work. For a money movement or any non-idempotent write: store the operation as `PENDING`, then resolve it by querying its status (same idempotency key) or by reconciliation. Never cancel, refund or re-send without the key just because the call timed out.
+- **`@TimeLimiter` works only on methods returning `CompletionStage`.** On a synchronous method it throws. A blocking `RestClient` call is bounded by the client's connect/read timeouts.
+- **Timeout budget.** `attempts × (connect + read timeout) + backoff` must fit inside the caller's own deadline: the inbound request timeout, the gateway/nginx proxy timeout. Otherwise the client gets a 504 while you are still retrying, and its own retry comes on top of yours.
+
 ### Configuration
+
+```java
+@Bean
+RestClient externalRestClient(RestClient.Builder builder, @Value("${external.base-url}") String baseUrl) {
+    var factory = new JdkClientHttpRequestFactory(
+        HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build());
+    factory.setReadTimeout(Duration.ofSeconds(5));    // per attempt; see the budget rule above
+    return builder.baseUrl(baseUrl).requestFactory(factory).build();
+}
+```
 
 ```yaml
 resilience4j:
@@ -344,14 +374,18 @@ resilience4j:
         failure-rate-threshold: 50
         wait-duration-in-open-state: 60s
         sliding-window-size: 100
+        ignore-exceptions:
+          - org.springframework.web.client.HttpClientErrorException  # a 4xx is an answer, not an outage
   retry:
     instances:
       externalApi:
         max-attempts: 3
-        wait-duration: 500ms
+        wait-duration: 200ms
+        enable-exponential-backoff: true    # without it the multiplier is ignored
         exponential-backoff-multiplier: 2
-  timelimiter:
-    instances:
-      externalApi:
-        timeout-duration: 30s
+        retry-exceptions:                   # transient only; the default retries every exception
+          - org.springframework.web.client.ResourceAccessException    # I/O error, timeout
+          - org.springframework.web.client.HttpServerErrorException    # 5xx
 ```
+
+Worst case for this config: 3 × (2 s connect + 5 s read) + 0.2 s + 0.4 s backoff ≈ 21.6 s. That fits a 30 s proxy timeout with room for the rest of the request.

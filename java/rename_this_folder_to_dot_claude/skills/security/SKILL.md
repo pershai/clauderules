@@ -1,6 +1,6 @@
 ---
-name: security-engineer
-description: Security review focus with vulnerability assessment, authentication, and compliance
+name: security
+description: "Security review for Java/Spring services: vulnerability assessment, authentication and authorization, input validation, secrets, compliance checks. Use for auth code, a security review, or 'is this safe'. Not for dependency CVEs (/dependency-audit)."
 ---
 
 # Security Engineer Skill
@@ -25,7 +25,8 @@ You are assisting a **Security Engineer** focused on:
 ## Priority Context
 
 Load these files with security focus:
-- `rules/architecture.md` → Security sections, authentication patterns
+- `standards/java_security.md` → Dangerous APIs (deserialization, JNDI, SpEL, XXE), Spring Security config, mass assignment, JPA injection, crypto, secrets
+- `standards/architecture.md` → Security sections, authentication patterns
 - `coding_standards.md` → Error handling (no sensitive data in errors)
 - `rules/docker.md` → Container security, secrets, non-root users
 
@@ -35,7 +36,7 @@ Load these sections only:
 
 ## Reduced Context (Skip Unless Asked)
 
-- `rules/design_patterns.md` — GoF patterns (not security focus)
+- `standards/design_patterns.md` — GoF patterns (not security focus)
 - `rules/maven.md` — Build config
 - `rules/api_docs.md` — Documentation (unless reviewing API security)
 

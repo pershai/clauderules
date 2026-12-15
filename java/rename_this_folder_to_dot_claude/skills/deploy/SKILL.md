@@ -1,6 +1,7 @@
 ---
 name: deploy
-description: Build and deploy application to local Docker environment
+description: "Build and deploy the application to the local Docker environment: Maven package, docker compose build and up, health checks. Runs only when the user explicitly asks to build or deploy locally. Not for CI/CD pipeline design (/devops)."
+disable-model-invocation: true
 ---
 
 # Deploy Skill

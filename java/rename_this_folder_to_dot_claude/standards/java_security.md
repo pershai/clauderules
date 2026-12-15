@@ -3,7 +3,7 @@
 Language-specific security vulnerabilities and secure patterns for Java projects (Spring Boot, Jakarta EE).
 
 **Scope**: Java 17+ with Spring Boot, Spring Security, JPA/Hibernate
-**Load when**: Project contains `.java` files
+**Read when**: a security review (`/security`, the `security-auditor` agent), Spring Security or auth configuration, and code that deserializes, parses XML, evaluates expressions, builds queries or handles keys and secrets from untrusted input. Not auto-loaded (`standards/`).
 
 ## Dangerous Patterns - Never Use with Untrusted Input
 

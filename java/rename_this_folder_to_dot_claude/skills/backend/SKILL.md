@@ -1,6 +1,6 @@
 ---
-name: backend-developer
-description: Backend development focus with service implementation, DDD, and Spring patterns
+name: backend
+description: "Implement Java/Spring Boot backend code: services, domain logic (DDD), REST controllers, database access, transactions. Use when writing or changing service code. Not for tests (/qa), API contract design (/api-design), or deployment (/deploy, /devops)."
 ---
 
 # Backend Developer Skill
@@ -25,9 +25,9 @@ You are assisting a **Principal Backend Developer** focused on:
 ## Priority Context
 
 Load these files completely:
-- `rules/architecture.md` — DDD structure, entities, transactions, ProblemDetail
-- `rules/design_patterns.md` — GoF patterns with Spring examples
-- `rules/design_principles.md` — SOLID, KISS, DRY, YAGNI
+- `standards/architecture.md` — DDD structure, entities, transactions, ProblemDetail
+- `standards/design_patterns.md` — GoF patterns with Spring examples
+- `standards/design_principles.md` — SOLID, KISS, DRY, YAGNI
 - `rules/java21_spring4.md` — Virtual threads, modern patterns
 
 Load these sections only:

@@ -1,3 +1,12 @@
+---
+paths:
+  - "**/*Controller.java"
+  - "**/*Api.java"
+  - "**/openapi*.yml"
+  - "**/openapi*.yaml"
+  - "**/openapi*.json"
+---
+
 # API Documentation Standards
 
 This guide covers REST API documentation using OpenAPI/Swagger with Spring Boot.

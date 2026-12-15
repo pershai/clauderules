@@ -483,7 +483,10 @@ public class OrderService {
 // Observers (listeners)
 @Component
 public class OrderNotificationListener {
-    @EventListener
+    // Side effect outside the DB: only after the order is really committed,
+    // and off the request thread so a slow or failing SMTP can't affect the order
+    @Async
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onOrderCreated(OrderCreatedEvent event) {
         // Send confirmation email
     }
@@ -491,6 +494,7 @@ public class OrderNotificationListener {
 
 @Component
 public class InventoryListener {
+    // Runs inside the order's transaction: atomic with it (a failure rolls the order back)
     @EventListener
     public void onOrderCreated(OrderCreatedEvent event) {
         // Update inventory
@@ -506,7 +510,10 @@ public class AnalyticsListener {
 }
 ```
 
-**Spring Boot**: Use `ApplicationEventPublisher` and `@EventListener`.
+**Spring Boot**: Use `ApplicationEventPublisher`.
+- `@EventListener` for work that must be atomic with the change (same transaction).
+- `@TransactionalEventListener(AFTER_COMMIT)` for side effects outside the DB: email, HTTP, broker. A plain `@EventListener` sends them even when the transaction then rolls back.
+- An outbox when losing the side effect is not acceptable. An `AFTER_COMMIT` listener is lost if the process dies right after the commit.
 
 ---
 
@@ -676,7 +683,7 @@ public class Order {
 | **Facade** | Simplify complex subsystems | Service orchestration layer |
 | **Proxy** | Control access, add behavior | `@Transactional`, AOP |
 | **Strategy** | Interchangeable algorithms | Payment processors, pricing |
-| **Observer** | Event-driven communication | `@EventListener` |
+| **Observer** | Event-driven communication | `@EventListener` (same tx), `@TransactionalEventListener(AFTER_COMMIT)` (side effects) |
 | **Template** | Algorithm with customizable steps | `JdbcTemplate` |
 | **Chain** | Sequential processing | Validation chains, filters |
 | **State** | Behavior varies by state | Order workflow, approvals |

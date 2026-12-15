@@ -1,6 +1,6 @@
 ---
 name: api-design
-description: API design focus with REST patterns, OpenAPI specification, and contract-first development
+description: "Contract-first REST API design for Spring services: resource naming, OpenAPI spec, versioning, pagination, RFC 7807 errors. Use when designing or changing endpoints or writing an OpenAPI spec. Not for controller or service implementation (/backend)."
 ---
 
 # API Design Skill
@@ -26,7 +26,7 @@ You are assisting an **API Designer** focused on:
 
 Load these files completely:
 - `rules/api_docs.md` — SpringDoc OpenAPI, documentation patterns
-- `rules/architecture.md` → API sections, ProblemDetail, DTO patterns
+- `standards/architecture.md` → API sections, ProblemDetail, DTO patterns
 
 Load these sections only:
 - `coding_standards.md` → Naming conventions only
@@ -35,7 +35,7 @@ Load these sections only:
 ## Reduced Context (Skip Unless Asked)
 
 - `rules/testing.md` — Implementation testing
-- `rules/design_patterns.md` — GoF patterns
+- `standards/design_patterns.md` — GoF patterns
 - `rules/docker.md` — Infrastructure
 - `rules/maven.md` — Build config
 
@@ -69,13 +69,14 @@ GET    /api/v1/users/{id}/orders  # Nested resource
 ### Error Response (RFC 7807)
 ```json
 {
-  "type": "https://api.example.com/errors/validation",
+  "type": "urn:problem-type:validation",
   "title": "Validation Error",
   "status": 400,
   "detail": "Email format is invalid",
   "instance": "/api/v1/users"
 }
 ```
+`type` is opaque by default (URN) — don't swap in a real domain unless docs are actually published there.
 
 ## API Design Checklist
 

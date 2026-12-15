@@ -1,9 +1,17 @@
+---
+paths:
+  - "**/src/test/**"
+  - "**/*Test.java"
+  - "**/*Tests.java"
+  - "**/*IT.java"
+---
+
 # Testing Guidelines
 
 ## General Rules
 
 1. Use JUnit 5 (Jupiter) for all tests
-2. Use Mockito for mocking dependencies
+2. Use Mockito for dependencies at the system boundary: repositories, clients, publishers, the clock (§ What to Mock)
 3. New services must be fully covered with tests
 4. Don't test third-party libraries
 5. Don't test Java language functionality
@@ -14,6 +22,7 @@
    - Sends correct payload to an API
    - Handles API responses correctly
 7. Follow the Arrange-Act-Assert pattern
+8. No assertion that can be skipped: none inside an `if`, an `Optional.ifPresent` or a loop over a collection that may be empty (§ Assertions That Cannot Fail)
 
 ## Test Categories
 
@@ -230,6 +239,61 @@ assertThat(result).isPresent().hasValueSatisfying(user ->
     assertThat(user.getEmail()).endsWith("@example.com"));
 ```
 
+### Assertions That Cannot Fail
+
+An assertion behind a condition does not run when the condition is false, and the test passes green. A missing result is exactly the regression the test should catch.
+
+```java
+// BAD - result == null => nothing is asserted => the test passes
+if (result != null) {
+    assertThat(result.getName()).isEqualTo("Apple Inc.");
+}
+found.ifPresent(user -> assertThat(user.getEmail()).isEqualTo("a@test.com")); // empty => no assertion
+for (Order order : orders) {                                                   // empty list => no assertion
+    assertThat(order.getStatus()).isEqualTo(PAID);
+}
+
+// GOOD - assert existence and size first
+assertThat(result).isNotNull();
+assertThat(result.getName()).isEqualTo("Apple Inc.");
+assertThat(found).hasValueSatisfying(user -> assertThat(user.getEmail()).isEqualTo("a@test.com"));
+assertThat(orders).hasSize(3).allSatisfy(order -> assertThat(order.getStatus()).isEqualTo(PAID));
+```
+
+## What to Mock
+
+Mock the system boundary: what the unit does not own, or cannot run fast and the same way every time. Use the real thing for your own code.
+
+| Mock in a unit test | Use the real instance |
+|---|---|
+| Repositories, `JdbcTemplate`, `EntityManager` | MapStruct mappers (`Mappers.getMapper(OwnerMapper.class)`), validators, converters |
+| HTTP clients (`RestClient`, `WebClient`, Feign) | Domain classes, value objects and records of the same module |
+| Message publishers (`KafkaTemplate`, `StreamBridge`) | Pure helper and calculation classes |
+| `Clock` (inject it, `Clock.fixed(...)` in the test), UUID and random suppliers | JDK and library types: collections, `Optional`, `BigDecimal` |
+| Payment, mail and SMS gateways; `PasswordEncoder` (slow by design) | |
+
+A verified interaction is behaviour when it crosses the boundary: `verify(paymentClient).charge(orderId, amount)` says what the service did to the world, `verify(orderMapper).toDto(order)` only says how it did it. What a mocked boundary really does is covered by an integration test (Testcontainers, WireMock), not taken from the mock.
+
+## Test Anti-Patterns
+
+Each of these passes while the behaviour is broken, or breaks while it is fine.
+
+| Anti-pattern | Looks like | Instead |
+|---|---|---|
+| Coupled to the implementation | `verify` on your own mappers or helpers, `InOrder` over internal calls, a private method called through reflection, a field read with `ReflectionTestUtils`, a `@Spy` on the class under test | Assert the return value, the saved state or the payload at the boundary. A refactor that keeps the behaviour keeps the test green |
+| Tautological | The expected value computed with the code's own formula; asserting the value a mock was told to return (a stubbed mapper's output compared with itself); `isNotNull()` as the only assertion | Hard-code the expected value, worked out by hand from the requirement |
+| Mock drift | A stub returns what the real dependency never does: `save` returning its argument with `id == null`, a client answering 200 where the real API answers 404, `Optional.of(...)` for a row the real query filters out as soft-deleted | Stub with what the real one returns (from an integration test or the API contract); keep one integration test on the real dependency |
+| Over-specified | `verifyNoMoreInteractions`, `times(1)` on every call, the whole exception message matched word for word | Verify only the interactions that are the behaviour: the charge made once, the event published once |
+
+## Test-First Changes
+
+For a bug fix, and for each truth of a change plan (`templates/change-plan.md` § Must Be True When Done):
+
+1. **Red for the right reason.** Write the test, run it, and see it fail on its assertion: not on a compile error, a missing bean or a broken fixture. A test never seen red may test nothing.
+2. **One behaviour at a time.** Test, code, green, then the next behaviour. Not all the tests first and all the code after (horizontal slicing): tests written far ahead test an imagined design, and a batch of red tests hides which one a change turned green.
+3. **Agree on the seams first.** For a new component, settle the public method the tests call and the boundary that is mocked (§ What to Mock) with the user or in the change plan, before writing the tests. Tests written against a seam that later moves are rewritten with it.
+4. **Refactor only on green**, and leave the tests unchanged while refactoring. A test that has to change during a refactor was coupled to the implementation.
+
 ## Test Naming with @DisplayName
 
 ```java
@@ -317,6 +381,9 @@ mvn verify
 | Stack | JUnit 5, AssertJ, Mockito |
 | Integration DB | Testcontainers only (no H2) |
 | Assertions | AssertJ only (prevents argument order mistakes) |
+| Assertions that cannot fail | None inside `if` / `ifPresent` / a loop: assert existence and size first |
+| Mocks | Only at the system boundary (repositories, clients, publishers, `Clock`); your own classes are real |
+| Test-first | A new test is seen red on its assertion before the code that turns it green |
 | Data generation | Instancio for random test objects |
 | Naming | @DisplayName with human-readable descriptions |
 | Isolation | @Transactional with rollback, avoid @DirtiesContext |
